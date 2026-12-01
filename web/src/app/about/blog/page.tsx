@@ -4,11 +4,9 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { PageHero } from "@/components/Sections";
 import { BLOG_POSTS } from "@/lib/blog";
+import { pageMetadata } from "@/lib/seo-meta";
 
-export const metadata: Metadata = {
-  title: "Cleaning tips & guides | Bond Clean Specialist",
-  description: "Bond cleaning checklists, preparation tips and guides for Brisbane and Gold Coast rentals and homes.",
-};
+export const metadata: Metadata = pageMetadata("/about/blog");
 
 export default function BlogIndexPage() {
   return (

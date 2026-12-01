@@ -3,11 +3,9 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import QuoteForm from "@/components/QuoteForm";
 import { PageHero } from "@/components/Sections";
+import { pageMetadata } from "@/lib/seo-meta";
 
-export const metadata: Metadata = {
-  title: "How to prepare | Bond Clean Specialist",
-  description: "A few things that help the clean go smoothly.",
-};
+export const metadata: Metadata = pageMetadata("/how-to-prepare");
 
 const TIPS = [
   "For a bond clean, have belongings out of the property where you can, including cupboards, fridge and oven.",

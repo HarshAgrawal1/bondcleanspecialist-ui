@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import { PageHero, WhySection, BookSection, StatsSection } from "@/components/Sections";
 import { AREAS, PHONE } from "@/lib/data";
 import { areaMetadata } from "@/lib/seo";
+import { getPageSeo } from "@/lib/seo-meta";
 
 /** Residential handover photos only — matches “homes and rentals” suburb copy. */
 const AREA_HERO_IMAGES = [
@@ -66,6 +67,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const a = AREAS.find((x) => x.slug === slug);
   if (!a) return {};
+  const sheet = getPageSeo(`/areas/${a.slug}`);
+  if (sheet) return { title: sheet.title, description: sheet.description, keywords: sheet.keywords };
   const seo = areaMetadata(a.name, a.region);
   return { title: seo.title, description: seo.description };
 }

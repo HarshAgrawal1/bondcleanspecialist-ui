@@ -4,11 +4,9 @@ import { QuoteButton } from "@/components/QuoteModal";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { PageHero } from "@/components/Sections";
+import { pageMetadata } from "@/lib/seo-meta";
 
-export const metadata: Metadata = {
-  title: "Bond cleaning prices | Bond Clean Specialist",
-  description: "Starting prices for end of lease cleaning across Brisbane and the Gold Coast.",
-};
+export const metadata: Metadata = pageMetadata("/prices");
 
 const ROWS = [
   ["Studio", "from $265"],

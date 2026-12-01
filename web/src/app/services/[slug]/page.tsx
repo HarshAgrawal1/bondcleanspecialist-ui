@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import { PageHero, WhySection, BookSection, StatsSection, FaqSection } from "@/components/Sections";
 import { SERVICES } from "@/lib/data";
 import { serviceMetadata } from "@/lib/seo";
+import { getPageSeo } from "@/lib/seo-meta";
 
 /** Section-2 image — finished space (no people); never reuse the hero (`s.img`). */
 const BODY_IMAGE: Record<string, string> = {
@@ -34,6 +35,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const s = SERVICES.find((x) => x.slug === slug);
   if (!s) return {};
+  const sheet = getPageSeo(`/services/${s.slug}`);
+  if (sheet) return { title: sheet.title, description: sheet.description, keywords: sheet.keywords };
   const seo = serviceMetadata(s.slug, s.name, s.intro);
   return { title: seo.title, description: seo.description };
 }

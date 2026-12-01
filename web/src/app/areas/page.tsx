@@ -6,11 +6,9 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { PageHero, TrustedSection, StatsSection } from "@/components/Sections";
 import { GC_AREAS, BNE_AREAS, slugify, PHONE, PHONE_HREF } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo-meta";
 
-export const metadata: Metadata = {
-  title: "Service areas | Bond Clean Specialist",
-  description: "Cleaning services across Brisbane and the Gold Coast suburbs.",
-};
+export const metadata: Metadata = pageMetadata("/areas");
 
 function AreaGrid({ names }: { names: string[] }) {
   return (

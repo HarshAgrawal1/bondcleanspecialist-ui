@@ -7,11 +7,9 @@ import { QuoteButton } from "@/components/QuoteModal";
 import { PageHero } from "@/components/Sections";
 import { PHONE, PHONE_HREF } from "@/lib/data";
 import { BLOG_POSTS } from "@/lib/blog";
+import { pageMetadata } from "@/lib/seo-meta";
 
-export const metadata: Metadata = {
-  title: "About | Bond Clean Specialist",
-  description: "Bond Clean Specialist is a Brisbane and Gold Coast cleaning team built around a clear quote, detailed work and clear communication.",
-};
+export const metadata: Metadata = pageMetadata("/about");
 
 const VALUES = [
   ["Detail", "The job is the tracks, skirtings and wet areas — not only the surfaces you see from the doorway."],

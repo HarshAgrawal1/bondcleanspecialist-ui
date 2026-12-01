@@ -5,11 +5,9 @@ import Footer from "@/components/Footer";
 import QuoteForm from "@/components/QuoteForm";
 import { PageHero } from "@/components/Sections";
 import { PHONE, PHONE_HREF, EMAIL } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo-meta";
 
-export const metadata: Metadata = {
-  title: "Contact | Bond Clean Specialist",
-  description: "Contact Bond Clean Specialist for cleaning across Brisbane and the Gold Coast.",
-};
+export const metadata: Metadata = pageMetadata("/contact");
 
 export default function ContactPage() {
   return (

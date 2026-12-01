@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Header from "@/components/Header";
@@ -7,6 +8,9 @@ import { QuoteButton } from "@/components/QuoteModal";
 import { StatsSection, FaqSection, TrustedSection, HowWeWorkSection, BeforeAfterSection } from "@/components/Sections";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import { SERVICES, slugify, PHONE, PHONE_HREF } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo-meta";
+
+export const metadata: Metadata = pageMetadata("/");
 
 const FAQS: [string, string][] = [
   ["What is bond cleaning?", "Bond cleaning, also known as end of lease cleaning, is a detailed clean of a rental property carried out when a tenant moves out. It is designed to cover the areas typically checked during a property inspection."],

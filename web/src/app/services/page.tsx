@@ -6,12 +6,9 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { PageHero, TrustedSection, StatsSection } from "@/components/Sections";
 import { SERVICES, PHONE, PHONE_HREF } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo-meta";
 
-export const metadata: Metadata = {
-  title: "Services | Bond Clean Specialist",
-  description:
-    "Residential and commercial cleaning services across Brisbane and the Gold Coast — bond, carpet, spring, oven, commercial and more, quoted to the property.",
-};
+export const metadata: Metadata = pageMetadata("/services");
 
 export default function ServicesPage() {
   return (
