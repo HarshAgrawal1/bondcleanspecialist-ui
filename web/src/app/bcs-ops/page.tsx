@@ -32,7 +32,7 @@ type Lead = {
   contacted_at: string | null;
 };
 
-const STATUSES = ["new", "contacted", "quoted", "booked", "completed", "declined", "spam"] as const;
+const STATUSES = ["incomplete", "new", "contacted", "quoted", "booked", "completed", "declined", "spam"] as const;
 const PRIORITIES = ["normal", "urgent"] as const;
 
 type Draft = {
@@ -74,6 +74,7 @@ function draftFromLead(l: Lead): Draft {
 }
 
 function statusClass(status: string) {
+  if (status === "incomplete") return "bg-gold text-navy";
   if (status === "new") return "bg-navy text-white";
   if (status === "spam") return "bg-red-700 text-white";
   if (status === "booked" || status === "completed") return "bg-emerald-700 text-white";
@@ -245,9 +246,9 @@ export default function BcsOpsHomePage() {
                         </div>
                         <p className="mt-1 text-sm text-slate-600">
                           <span className="font-semibold text-navy/80">{l.reference}</span>
-                          {" · "}{l.service}
+                          {" · "}{l.service === "pending" ? "details pending" : l.service}
                           {" · "}{l.location}
-                          {" · "}job {l.job_date}
+                          {" · "}job {l.job_date || "not set yet"}
                         </p>
                         <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm">
                           <a className="font-semibold text-navy underline" href={`tel:${l.phone.replace(/\s+/g, "")}`}>{l.phone}</a>
@@ -287,8 +288,10 @@ export default function BcsOpsHomePage() {
                             <li>Blinds: <strong>{l.blinds || "—"}</strong></li>
                             <li className="sm:col-span-2">Extras: <strong>{extrasText(l.extras)}</strong></li>
                           </ul>
-                        ) : (
+                        ) : l.service === "spring" ? (
                           <p>Hours: <strong>{l.hours || "—"}</strong></p>
+                        ) : (
+                          <p>Customer has not finished the quote form yet.</p>
                         )}
                         {l.message ? (
                           <p className="mt-3"><span className="font-semibold text-navy">Message:</span> {l.message}</p>

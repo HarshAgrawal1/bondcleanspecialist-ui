@@ -1,8 +1,9 @@
 import mysql, { type Pool, type ResultSetHeader, type RowDataPacket } from "mysql2/promise";
-import type { QuoteInput } from "./quote-schema";
+import type { QuoteInput, QuoteStep1Input } from "./quote-schema";
 
 /** Lead workflow statuses for the staff dashboard. */
 export const QUOTE_STATUSES = [
+  "incomplete",
   "new",
   "contacted",
   "quoted",
@@ -200,6 +201,128 @@ export async function saveQuoteLead(
   );
 
   return { id: result.insertId };
+}
+
+/** Contact-only lead created when the customer clicks Next on step 1. */
+export async function saveStep1QuoteLead(
+  reference: string,
+  data: QuoteStep1Input,
+  ip: string
+): Promise<{ id: number } | null> {
+  const db = getPool();
+  if (!db) return null;
+
+  await ensureTable(db);
+
+  const [result] = await db.execute<ResultSetHeader>(
+    `INSERT INTO quote_leads (
+      reference, service, name, email, phone, location, job_date, message, ip,
+      status, priority, source
+    ) VALUES (
+      :reference, :service, :name, :email, :phone, :location, :jobDate, :message, :ip,
+      :status, :priority, :source
+    )`,
+    {
+      reference,
+      service: "pending",
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+      location: data.location,
+      jobDate: "",
+      message: null,
+      ip,
+      status: "incomplete" satisfies QuoteStatus,
+      priority: "normal" satisfies QuotePriority,
+      source: "website",
+    }
+  );
+
+  return { id: result.insertId };
+}
+
+async function quoteLeadExists(db: Pool, reference: string): Promise<boolean> {
+  const [rows] = await db.execute<RowDataPacket[]>(
+    `SELECT id FROM quote_leads WHERE reference = :reference LIMIT 1`,
+    { reference }
+  );
+  return rows.length > 0;
+}
+
+/** Refresh step-1 contact details if the customer goes Back and clicks Next again. */
+export async function updateStep1QuoteLead(reference: string, data: QuoteStep1Input): Promise<boolean> {
+  const db = getPool();
+  if (!db) return false;
+  await ensureTable(db);
+
+  if (!(await quoteLeadExists(db, reference))) return false;
+
+  await db.execute(
+    `UPDATE quote_leads
+     SET name = :name, email = :email, phone = :phone, location = :location
+     WHERE reference = :reference`,
+    {
+      reference,
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+      location: data.location,
+    }
+  );
+  // Same details still count as success — do not create a second lead.
+  return true;
+}
+
+/** Fill in step-2 details on the same lead. Does not create a second row. */
+export async function completeQuoteLead(reference: string, data: QuoteInput, ip: string): Promise<boolean> {
+  const db = getPool();
+  if (!db) return false;
+  await ensureTable(db);
+
+  if (!(await quoteLeadExists(db, reference))) return false;
+
+  const extras = data.service === "bond" ? JSON.stringify(data.extras ?? []) : null;
+  await db.execute(
+    `UPDATE quote_leads SET
+      service = :service,
+      name = :name,
+      email = :email,
+      phone = :phone,
+      location = :location,
+      job_date = :jobDate,
+      message = :message,
+      bed_study = :bedStudy,
+      bathroom = :bathroom,
+      living_area = :livingArea,
+      furnished = :furnished,
+      house_type = :houseType,
+      blinds = :blinds,
+      extras = :extras,
+      hours = :hours,
+      ip = :ip,
+      status = IF(status = 'incomplete', 'new', status)
+     WHERE reference = :reference`,
+    {
+      reference,
+      service: data.service,
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+      location: data.location,
+      jobDate: data.jobDate,
+      message: data.message || null,
+      bedStudy: data.service === "bond" ? data.bedStudy : null,
+      bathroom: data.service === "bond" ? data.bathroom : null,
+      livingArea: data.service === "bond" ? data.livingArea : null,
+      furnished: data.service === "bond" ? data.furnished : null,
+      houseType: data.service === "bond" ? data.houseType : null,
+      blinds: data.service === "bond" ? data.blinds : null,
+      extras,
+      hours: data.service === "spring" ? data.hours : null,
+      ip,
+    }
+  );
+  return true;
 }
 
 export async function listQuoteLeads(opts?: {

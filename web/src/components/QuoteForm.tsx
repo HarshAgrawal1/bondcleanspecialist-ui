@@ -18,23 +18,34 @@ export default function QuoteForm() {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [sentRef, setSentRef] = useState<string | null>(null);
+  const [leadRef, setLeadRef] = useState<string | null>(null);
   const [website, setWebsite] = useState(""); // honeypot — humans never see/fill this
   const turnstileToken = useRef("");
   const turnstileRef = useRef<HTMLDivElement>(null);
+  const turnstileWidgetId = useRef<string | null>(null);
 
   useEffect(() => {
     if (!TURNSTILE_SITE_KEY) return;
-    const w = window as unknown as { onTurnstile?: (t: string) => void; turnstile?: { render: (el: HTMLElement, o: object) => void } };
+    const w = window as unknown as {
+      onTurnstile?: (t: string) => void;
+      turnstile?: { render: (el: HTMLElement, o: object) => string; reset: (id?: string) => void };
+    };
     w.onTurnstile = (t: string) => { turnstileToken.current = t; };
     const tryRender = () => {
       if (w.turnstile && turnstileRef.current && !turnstileRef.current.hasChildNodes()) {
-        w.turnstile.render(turnstileRef.current, { sitekey: TURNSTILE_SITE_KEY, callback: (t: string) => { turnstileToken.current = t; } });
+        turnstileWidgetId.current = w.turnstile.render(turnstileRef.current, { sitekey: TURNSTILE_SITE_KEY, callback: (t: string) => { turnstileToken.current = t; } });
       }
     };
     const id = setInterval(tryRender, 400);
     const stop = setTimeout(() => clearInterval(id), 6000);
     return () => { clearInterval(id); clearTimeout(stop); };
   }, []);
+
+  function resetTurnstile() {
+    turnstileToken.current = "";
+    const w = window as unknown as { turnstile?: { reset: (id?: string) => void } };
+    if (w.turnstile && turnstileWidgetId.current) w.turnstile.reset(turnstileWidgetId.current);
+  }
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -58,13 +69,38 @@ export default function QuoteForm() {
   const toggleExtra = (x: string, on: boolean) =>
     set("extras", on ? [...form.extras, x] : form.extras.filter((e) => e !== x));
 
-  function next() {
+  async function next() {
     if (!form.name.trim() || !form.email.trim() || !form.phone.trim() || !form.location.trim()) {
       setError("Please complete your name, email, phone and location before continuing.");
       return;
     }
     setError("");
-    setStep(2);
+    setSending(true);
+    try {
+      const res = await fetch("/api/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          stage: "step1",
+          name: form.name,
+          email: form.email,
+          phone: form.phone,
+          location: form.location,
+          website,
+          turnstileToken: turnstileToken.current,
+          ...(leadRef ? { reference: leadRef } : {}),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not save your details. Please try again or call us.");
+      if (typeof data.reference === "string" && data.reference) setLeadRef(data.reference);
+      resetTurnstile();
+      setStep(2);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not save your details. Please try again or call us.");
+    } finally {
+      setSending(false);
+    }
   }
 
   async function submit() {
@@ -85,8 +121,8 @@ export default function QuoteForm() {
     try {
       const payload =
         service === "bond"
-          ? { name: form.name, email: form.email, phone: form.phone, location: form.location, jobDate: form.jobDate, message: form.message, service, bedStudy: form.bedStudy, bathroom: form.bathroom, livingArea: form.livingArea, furnished: form.furnished, houseType: form.houseType, blinds: form.blinds, extras: form.extras, website, turnstileToken: turnstileToken.current }
-          : { name: form.name, email: form.email, phone: form.phone, location: form.location, jobDate: form.jobDate, message: form.message, service, hours: form.hours, website, turnstileToken: turnstileToken.current };
+          ? { stage: "complete", reference: leadRef || undefined, name: form.name, email: form.email, phone: form.phone, location: form.location, jobDate: form.jobDate, message: form.message, service, bedStudy: form.bedStudy, bathroom: form.bathroom, livingArea: form.livingArea, furnished: form.furnished, houseType: form.houseType, blinds: form.blinds, extras: form.extras, website, turnstileToken: turnstileToken.current }
+          : { stage: "complete", reference: leadRef || undefined, name: form.name, email: form.email, phone: form.phone, location: form.location, jobDate: form.jobDate, message: form.message, service, hours: form.hours, website, turnstileToken: turnstileToken.current };
       const res = await fetch("/api/quote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -192,10 +228,10 @@ export default function QuoteForm() {
 
       <div className="mt-2 flex items-center gap-2">
         {step === 2 && (
-          <button type="button" onClick={() => setStep(1)} className="min-h-12 min-w-32 rounded-full border border-slate-300 bg-slate-500 px-5 font-bold text-white hover:bg-slate-600">Back</button>
+          <button type="button" onClick={() => setStep(1)} disabled={sending} className="min-h-12 min-w-32 rounded-full border border-slate-300 bg-slate-500 px-5 font-bold text-white hover:bg-slate-600 disabled:opacity-60">Back</button>
         )}
         {step === 1 ? (
-          <button type="button" onClick={next} className="ml-auto min-h-12 min-w-36 rounded-full bg-gold px-5 font-bold text-navy hover:bg-gold-deep">Next</button>
+          <button type="button" onClick={next} disabled={sending} className="ml-auto min-h-12 min-w-36 rounded-full bg-gold px-5 font-bold text-navy hover:bg-gold-deep disabled:opacity-60">{sending ? "Saving..." : "Next"}</button>
         ) : (
           <button type="button" onClick={submit} disabled={sending} className="ml-auto min-h-12 min-w-36 rounded-full bg-gold px-5 font-bold text-navy hover:bg-gold-deep disabled:opacity-60">{sending ? "Sending..." : "Get a Quote"}</button>
         )}

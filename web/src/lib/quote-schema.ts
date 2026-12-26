@@ -1,10 +1,17 @@
 import { z } from "zod";
 
-const base = z.object({
+const contact = z.object({
   name: z.string().trim().min(2, "Your name is required"),
   email: z.email("A valid email is required"),
   phone: z.string().trim().min(8, "Phone number is required"),
   location: z.string().trim().min(2, "Location is required"),
+});
+
+/** Step 1 only — contact details, saved when the customer clicks Next. */
+export const quoteStep1Schema = contact;
+export type QuoteStep1Input = z.infer<typeof quoteStep1Schema>;
+
+const base = contact.extend({
   jobDate: z.string().min(1, "Job date is required"),
   message: z.string().trim().max(2000).optional().default(""),
 });
