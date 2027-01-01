@@ -18,6 +18,13 @@ export const metadata: Metadata = {
     shortcut: "/favicon.png",
     apple: "/favicon.png",
   },
+  verification: {
+    google: "Wx6_ydO3ZQvFhNLyAZpggXjv5zC50uR-rv8higyfuVk",
+    other: {
+      "business-profile-verification":
+        "n84KSqN5JIhL2Na508V1_NLvRRXJZ_hiWxotVlBExOo",
+    },
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
